@@ -31,7 +31,7 @@ src/train.py       baseline, tuning, evaluasi, penyimpanan model & log
 src/predict.py     validasi input & inference
 src/streamlit/     aqi_padang_app.py (aplikasi web publik)
 tests/             test_pipeline.py
-Dockerfile · requirements.txt · .gitignore
+requirements.txt · .gitignore
 ```
 
 ## Cara Menjalankan
@@ -50,12 +50,6 @@ streamlit run src/streamlit/aqi_padang_app.py
 ### 2. Menjalankan Pengujian
 ```bash
 python tests/test_pipeline.py
-```
-
-### 3. Menjalankan dengan Docker *(Opsional)*
-```bash
-docker build -t aqi-padang .
-docker run -d -p 8501:8501 --name aqi-app aqi-padang
 ```
 
 ## Contoh Penggunaan Inference (`src/predict.py`)
