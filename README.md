@@ -1,76 +1,82 @@
-# Prediksi Kategori Kualitas Udara (AQI) Lubukbergalung, Padang
+# Prediksi Kategori Kualitas Udara (AQI) — Lubukbergalung, Padang
 
-Projek Machine Learning (RPL3504, Politeknik Negeri Padang) yang mengubah dataset mentah `data_udara.csv`
-menjadi pipeline lengkap: cleansing → EDA → preprocessing → modeling → prototipe **Streamlit**.
+Proyek Machine Learning *end-to-end* untuk memantau dan memprediksi **kategori kualitas udara (AQI-US) 3 jam ke depan** di wilayah Lubukbergalung, Padang, Sumatera Barat berdasarkan riwayat AQI, kondisi cuaca, dan waktu lokal, dilengkapi aplikasi web interaktif berbasis **Streamlit**.
 
-**Tugas ML:** klasifikasi kategori AQI-US **3 jam ke depan** dari cuaca, jam, dan riwayat AQI.
+## Ringkasan Evaluasi Model
+Evaluasi pada data uji kronologis (**89 titik**, 19–30 November 2026) setelah pemilihan model pada data validasi:
 
-## Hasil singkat (jujur)
-| Data uji (89 titik, 19–30 Nov 2026) | Akurasi | Balanced acc. | Macro-F1 |
+| Model / Baseline | Akurasi | Balanced Acc. | Macro-F1 |
 |---|---|---|---|
-| Baseline persistensi ("tidak berubah") | 0,70 | 0,59 | 0,59 |
-| SVM + riwayat AQI (model terpilih) | 0,80 | 0,65 | 0,67 |
-| Decision Tree / Random Forest + riwayat AQI | 0,79 / 0,78 | 0,56 / 0,54 | 0,56 / 0,52 |
-| Hanya cuaca + jam (9 model) | 0,07–0,39 | 0,06–0,50 | 0,09–0,43 |
+| Baseline Persistensi (*tidak berubah*) | 0,70 | 0,59 | 0,59 |
+| **SVM + Riwayat AQI (Model Terpilih)** | **0,80** | **0,65** | **0,67** |
+| Decision Tree / Random Forest + Riwayat AQI | 0,79 / 0,78 | 0,56 / 0,54 | 0,56 / 0,52 |
+| Hanya Cuaca + Jam (9 model) | 0,07–0,39 | 0,06–0,50 | 0,09–0,43 |
 
-- Hampir seluruh sinyal berasal dari **AQI sebelumnya** (autokorelasi lag-1 ≈ 0,96); cuaca nyaris tidak informatif.
-- Model **SVM** melampaui baseline persistensi pada data uji, namun recall kelas 'Sedang' di data uji masih terbatas (8/21 ≈ 38,1%).
-- Distribusi kelas **bergeser** (Oktober tinggi, November rendah); kelas 'Tidak Sehat*' tidak ada di data uji.
-- Detail dan keterbatasan: `notebook/insight.ipynb` dan halaman *Evaluasi Model* di aplikasi.
+**Catatan & Temuan Utama:**
+- Sinyal prediksi paling kuat berasal dari **riwayat AQI sebelumnya** (autokorelasi lag-1 ≈ 0,96), sedangkan variabel cuaca saja belum cukup informatif.
+- Model **SVM** melampaui baseline persistensi pada data uji, namun recall kelas `Sedang` masih terbatas (8/21 ≈ 38,1%).
+- Terjadi pergeseran distribusi kelas antar-periode (Oktober cenderung lebih tinggi, November lebih rendah), dan kelas `Tidak Sehat` tidak muncul pada periode data uji.
 
-## Struktur folder
+## Struktur Proyek
 ```
-config/            config.yaml (path, kategori AQI, skema input) · params.yaml (seed, split, grid)
-data/raw/          data_udara.csv (data mentah)
+config/            config.yaml (path, batas kategori AQI, skema input) & params.yaml (seed, split, grid)
+data/raw/          data_udara.csv (data mentah hasil scraping per jam)
 data/processed/    dataset_clean.csv · dataset_3h.csv · dataset_supervised.csv
 models/            model.joblib (dengan riwayat AQI) · model_weather_only.joblib
 log/               training_log.json (parameter, metrik, matriks konfusi)
 notebook/          data_cleansing · exploratory_data_analysis · preprocessing · modeling · insight (.ipynb)
-reports/           gambar hasil EDA/model
-src/pipeline.py    cleaning, agregasi 3 jam, fitur, split kronologis
-src/train.py       baseline, tuning, evaluasi, simpan model & log
-src/predict.py     validasi input + inference
-src/streamlit/     aqi_padang_app.py (dashboard & prototipe)
+reports/           visualisasi hasil EDA & evaluasi model
+src/pipeline.py    cleaning, agregasi 3 jam, feature engineering, split kronologis
+src/train.py       baseline, tuning, evaluasi, penyimpanan model & log
+src/predict.py     validasi input & inference
+src/streamlit/     aqi_padang_app.py (aplikasi web publik)
 tests/             test_pipeline.py
 Dockerfile · requirements.txt · .gitignore
 ```
 
-## Cara menjalankan
+## Cara Menjalankan
+
+### 1. Menjalankan Secara Lokal
 ```bash
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+
 pip install -r requirements.txt
-python -m src.train                  # membuat ulang data olahan, model, dan log (disarankan)
+python -m src.train
 streamlit run src/streamlit/aqi_padang_app.py
 ```
-Tes: `python tests/test_pipeline.py` (atau `pytest`). Notebook: buka `notebook/` lalu *Restart & Run All*.
 
-> Artefak `*.joblib` terikat versi scikit-learn. Jika muncul peringatan/galat saat memuat model, jalankan `python -m src.train`
-> dengan versi library Anda. Hanya muat artefak joblib buatan sendiri.
+### 2. Menjalankan Pengujian
+```bash
+python tests/test_pipeline.py
+```
 
-## Contoh input → output (`src/predict.py`)
+### 3. Menjalankan dengan Docker *(Opsional)*
+```bash
+docker build -t aqi-padang .
+docker run -d -p 8501:8501 --name aqi-app aqi-padang
+```
+
+## Contoh Penggunaan Inference (`src/predict.py`)
 ```python
 from src.predict import predict_input
-predict_input(dict(aqi_now=30, aqi_prev=28, aqi_prev2=30, aqi_prev3=25, temperature_c=26,
-                   humidity_pct=90, pressure_hpa=972, wind_speed_ms=1.1,
-                   wind_direction_deg=90, hour_local=12))
-# {'prediction': 'Baik', 'probability': {'Baik': 0.99, ...}, 'persistence_baseline': 'Baik', ...}
+
+predict_input(
+    dict(
+        aqi_now=30, aqi_prev=28, aqi_prev2=30, aqi_prev3=25,
+        temperature_c=26, humidity_pct=90, pressure_hpa=972,
+        wind_speed_ms=1.1, wind_direction_deg=90, hour_local=12,
+    )
+)
 ```
-Input tidak valid (kolom hilang, kosong, bukan angka, di luar rentang) ditolak dengan `ValueError` yang menjelaskan masalahnya.
+Input yang tidak valid (kolom hilang, kosong, bukan angka, atau di luar rentang) otomatis ditolak dengan `ValueError`.
 
-## Keputusan desain penting
-- **Unit analisis = blok 3 jam**: AQI konstan per `timestamp_data` sementara cuaca berubah tiap jam (2.073 baris mentah → 589 titik).
-- **Dibuang:** `pm25_conc` (100% kosong), kolom konstan, duplikat scraping. **`aqicn` tidak dipakai sebagai fitur** (r ≈ 0,99 dengan `aqius`).
-- **Split kronologis 70/15/15**, hiperparameter dipilih di validasi, model akhir dilatih ulang pada train+valid, uji dipakai sekali.
-- **Baseline wajib:** mayoritas dan persistensi. Metrik hanya atas kelas yang muncul di data evaluasi.
-- Waktu `timestamp_*` diasumsikan **UTC**; jam lokal = UTC+7 (WIB).
+## Metodologi & Desain Pipeline
+- **Unit analisis (blok 3 jam):** Nilai AQI diperbarui tiap 3 jam per `timestamp_data`, sementara variabel cuaca berubah tiap jam (2.073 baris mentah → 589 blok waktu).
+- **Pembersihan data:** Menghapus `pm25_conc` (100% kosong), kolom konstan, duplikat scraping, serta mengecualikan `aqicn` sebagai fitur (korelasi r ≈ 0,99 dengan `aqius`).
+- **Pembagian data:** Split kronologis **70% train / 15% validasi / 15% test**; pemilihan hyperparameter dan model dilakukan pada set validasi.
+- **Zona waktu:** `timestamp_*` dalam UTC; dikonversi ke WIB (UTC+7).
 
-## Sumber data & etika
-Data hasil scraping API kualitas udara (IQAir) untuk Lubukbergalung, 18 Sep–30 Nov 2026. Periksa ketentuan lisensi/penggunaan API
-sebelum mempublikasikan data. Aplikasi ini **bukan** alat peringatan kesehatan resmi.
-Bantuan AI dalam penyusunan kode/dokumentasi perlu dicantumkan sesuai ketentuan akademik.
-
-## Keterkaitan dengan jobsheet
-Bab 3 EDA → `exploratory_data_analysis.ipynb` · Bab 4 Preprocessing → `data_cleansing`, `preprocessing` ·
-Bab 5 Formulasi masalah → bagian tujuan & desain di atas · Bab 6–8 Decision Tree/Regresi Logistik/ensemble → `modeling.ipynb` ·
-Bab 11–12 Evaluasi & overfitting → `modeling.ipynb` (baseline, split kronologis, kurva kedalaman) ·
-Bab 15–16 Responsible AI & prototipe → `insight.ipynb` (model card, smoke test), `src/streamlit/`, README ini.
+## Sumber Data & Disclaimer
+Data berasal dari pengumpulan API kualitas udara (IQAir) untuk wilayah Lubukbergalung, Padang (18 September – 30 November 2026). Aplikasi ini bersifat informatif/edukatif dan **bukan** alat peringatan kesehatan resmi; rujuk informasi resmi BMKG atau KLHK untuk pengambilan keputusan kesehatan.

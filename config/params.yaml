@@ -1,0 +1,40 @@
+# Parameter eksperimen (reproducibility)
+random_state: 42
+split:
+  train: 0.70
+  valid: 0.15
+  test: 0.15          # pembagian KRONOLOGIS, bukan acak
+features:
+  weather: [temperature_c, pressure_hpa, humidity_pct, wind_speed_ms, wind_dir_sin, wind_dir_cos]
+  time:    [hour_sin, hour_cos]
+  lag:     [aqi_now, aqi_prev, aqi_roll_mean_4]
+horizon_steps: 1      # 1 langkah = 3 jam ke depan
+tuning: valid_set      # hiperparameter dipilih pada data validasi (kronologis)
+models:
+  decision_tree:
+    max_depth: [2, 3, 4, 6]
+    min_samples_leaf: [5, 15, 30]
+  random_forest:
+    n_estimators: [200]
+    max_depth: [3, 5, 8]
+    min_samples_leaf: [5, 15]
+  gradient_boosting:
+    n_estimators: [100, 200]
+    max_depth: [3, 5]
+    learning_rate: [0.05, 0.1]
+  xgboost:
+    n_estimators: [100, 200]
+    max_depth: [3, 5]
+    learning_rate: [0.05, 0.1]
+  svm:
+    C: [0.1, 1.0, 10.0]
+    kernel: [rbf, linear]
+  knn:
+    n_neighbors: [3, 5, 11]
+    weights: [uniform, distance]
+  adaboost:
+    n_estimators: [50, 100, 200]
+    learning_rate: [0.5, 1.0]
+  naive_bayes: {}
+  logistic_regression:
+    C: [0.1, 1.0, 10.0]
