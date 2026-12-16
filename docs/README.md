@@ -31,25 +31,28 @@ Dokumentasi ini dirancang agar **AI agent** maupun **developer** dapat memahami 
 
 ---
 
-## Perintah Penting (Jalankan dari Root Repo)
+## Panduan Menjalankan (Jalankan dari Root Repo `aqi-padang-classification/`)
 
-```bash
-# 1. Setup virtual environment & install dependencies
+```powershell
+# 1. Masuk ke root repo, buat & aktifkan virtual environment, lalu install dependensi
+cd aqi-padang-classification
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# Windows CMD: .venv\Scripts\activate.bat
 # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 
-# 2. Jalankan pipeline + training + evaluasi + simpan model & log
-python -m src.train
-
-# 3. Jalankan aplikasi web Streamlit
+# 2. Jalankan aplikasi web Streamlit (umumnya di http://localhost:8501)
 streamlit run src/streamlit/aqi_padang_app.py
 
-# 4. Jalankan pengujian (smoke test & sanity check)
+# 3. Jalankan pengujian (smoke test & sanity check)
+pytest -v
+# atau tanpa pytest:
 python tests/test_pipeline.py
-# atau jika pytest terinstall:
-pytest
+
+# 4. (Opsional) Jalankan ulang pipeline + training + evaluasi + simpan model & log
+python -m src.train
 ```
 
 ---

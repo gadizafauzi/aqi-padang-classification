@@ -1,7 +1,8 @@
-"""Landing page publik: Pantau & Prediksi Kualitas Udara Lubukbergalung, Padang.
+"""Dashboard Analisis & Demo ML: Pemantauan dan Prediksi Kualitas Udara Lubukbergalung, Padang.
 
 Jalankan dari root repo:  streamlit run src/streamlit/aqi_padang_app.py
 """
+import json
 import sys
 from pathlib import Path
 
@@ -167,6 +168,11 @@ st.markdown(
         border-radius: 12px; padding: 1rem; height: 100%;
         border: 1px solid #e2e8f0; background: #ffffff;
     }
+    @media (max-width: 768px) {
+        .hero-title { font-size: 1.85rem; }
+        .stat-grid { grid-template-columns: repeat(2, 1fr); }
+        .station-card { min-height: 220px; padding: 1.4rem 1.25rem; }
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -183,45 +189,52 @@ def load_series() -> pd.DataFrame:
     return df
 
 
+@st.cache_data
+def load_training_log() -> dict:
+    with open(ROOT / CONFIG["paths"]["metrics"], encoding="utf-8") as f:
+        return json.load(f)
+
+
 series = load_series()
+training_log = load_training_log()
 last = series.iloc[-1]
 last_cat = last["kategori"]
 last_info = AQI_INFO.get(last_cat, AQI_INFO["Sedang"])
 
 # ----------------------------------------------------------------------------- TOP NAVBAR
 if "nav_page" not in st.session_state:
-    st.session_state.nav_page = "Beranda"
+    st.session_state.nav_page = "Overview"
 
-c_brand, c_sp, c_n1, c_n2, c_n3, c_n4, c_cta = st.columns([2.6, 0.8, 0.9, 0.9, 1.0, 1.1, 1.25])
+c_brand, c_sp, c_n1, c_n2, c_n3, c_n4, c_cta = st.columns([2.4, 0.4, 0.95, 1.2, 1.2, 1.0, 1.35])
 with c_brand:
     st.markdown(
         """
         <div>
             <div class="nav-brand-sub">LUBUKBERGALUNG · PADANG</div>
-            <div class="nav-brand-title">🌤️ Sistem Pemantauan Kualitas Udara</div>
+            <div class="nav-brand-title">🌤️ Dashboard AQI &amp; Model ML</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 with c_n1:
-    if st.button("Beranda", key="nb_beranda", use_container_width=True):
-        st.session_state.nav_page = "Beranda"
+    if st.button("Overview", key="nb_overview", use_container_width=True):
+        st.session_state.nav_page = "Overview"
         st.rerun()
 with c_n2:
-    if st.button("Tentang", key="nb_tentang", use_container_width=True):
-        st.session_state.nav_page = "Tentang"
+    if st.button("Eksplorasi Data", key="nb_eda", use_container_width=True):
+        st.session_state.nav_page = "Eksplorasi Data"
         st.rerun()
 with c_n3:
-    if st.button("Tren Udara", key="nb_tren", use_container_width=True):
-        st.session_state.nav_page = "Tren Udara"
+    if st.button("Evaluasi Model", key="nb_eval", use_container_width=True):
+        st.session_state.nav_page = "Evaluasi Model"
         st.rerun()
 with c_n4:
-    if st.button("Panduan AQI", key="nb_panduan", use_container_width=True):
-        st.session_state.nav_page = "Panduan AQI"
+    if st.button("Metodologi", key="nb_metodologi", use_container_width=True):
+        st.session_state.nav_page = "Metodologi"
         st.rerun()
 with c_cta:
-    if st.button("Prediksi →", key="nb_prediksi", type="primary", use_container_width=True):
-        st.session_state.nav_page = "Prediksi"
+    if st.button("Simulasi Prediksi →", key="nb_prediksi", type="primary", use_container_width=True):
+        st.session_state.nav_page = "Simulasi Prediksi"
         st.rerun()
 
 page = st.session_state.nav_page
@@ -322,7 +335,7 @@ def render_panduan():
 
 
 # ----------------------------------------------------------------------------- PAGES
-if page == "Beranda":
+if page == "Overview":
     hero_l, hero_r = st.columns([1.25, 1], gap="large")
     with hero_l:
         st.markdown(
@@ -356,12 +369,12 @@ if page == "Beranda":
         )
         b1, b2, _ = st.columns([1.2, 1.1, 0.7])
         with b1:
-            if st.button("Cek Prediksi 3 Jam →", type="primary", use_container_width=True):
-                st.session_state.nav_page = "Prediksi"
+            if st.button("Simulasi Prediksi →", type="primary", use_container_width=True):
+                st.session_state.nav_page = "Simulasi Prediksi"
                 st.rerun()
         with b2:
-            if st.button("Lihat Tren Udara", use_container_width=True):
-                st.session_state.nav_page = "Tren Udara"
+            if st.button("Eksplorasi Data", use_container_width=True):
+                st.session_state.nav_page = "Eksplorasi Data"
                 st.rerun()
 
     with hero_r:
@@ -382,8 +395,8 @@ if page == "Beranda":
     st.divider()
     render_panduan()
 
-elif page == "Tentang":
-    st.subheader("ℹ️ Tentang Layanan Ini")
+elif page == "Metodologi":
+    st.subheader("ℹ️ Metodologi & Sumber Data")
     st.write(
         "Layanan ini membantu warga di wilayah **Lubukbergalung, Padang, Sumatera Barat** "
         "untuk memahami kondisi kualitas udara (AQI-US) dan mengantisipasi perubahan kualitas udara "
@@ -395,13 +408,18 @@ elif page == "Tentang":
     )
     render_panduan()
 
-elif page == "Tren Udara":
+elif page == "Eksplorasi Data":
     render_tren()
 
-elif page == "Panduan AQI":
-    render_panduan()
+elif page == "Evaluasi Model":
+    st.subheader("📈 Evaluasi Model")
+    lag_exp = training_log["experiments"]["dengan_lag_aqi"]
+    st.info(
+        f"Model terpilih: **{lag_exp['selected_model']}** (`dengan_lag_aqi`) — "
+        f"detail perbandingan lengkap, *confusion matrix*, dan analisis *distribution shift* akan dilengkapi pada Fase 4."
+    )
 
-elif page == "Prediksi":
+elif page == "Simulasi Prediksi":
     render_prediksi()
 
 st.markdown("---")

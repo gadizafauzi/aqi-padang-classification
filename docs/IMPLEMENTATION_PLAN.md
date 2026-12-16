@@ -15,7 +15,7 @@ Dokumen ini membagi pekerjaan pengembangan (khususnya pemolesan dashboard Stream
 
 | Fase | Fokus Pekerjaan | Branch | Status |
 |---|---|---|---|
-| **Fase 1** | Setup dependensi (`plotly`), helper loader `training_log.json`, & kerangka CSS/Navbar | `feat/fase-1-setup` | `[ ]` Belum mulai |
+| **Fase 1** | Setup dependensi (`plotly`), helper loader `training_log.json`, & kerangka CSS/Navbar | `feat/fase-1-setup` | `[x]` Selesai |
 | **Fase 2** | Halaman **Overview** (KPI dinamis, ringkasan dataset, grafik tren Plotly) | `feat/fase-2-overview` | `[ ]` Belum mulai |
 | **Fase 3** | Halaman **Eksplorasi Data** & **Metodologi** (filter tanggal, pola jam, 6 kategori AQI) | `feat/fase-3-eda-metodologi` | `[ ]` Belum mulai |
 | **Fase 4** | Halaman **Evaluasi Model** (perbandingan `dengan_lag_aqi` vs `hanya_cuaca_waktu`, Confusion Matrix, Distribution Shift) | `feat/fase-4-evaluasi` | `[ ]` Belum mulai |
@@ -26,12 +26,12 @@ Dokumen ini membagi pekerjaan pengembangan (khususnya pemolesan dashboard Stream
 ## Detail Tugas per Fase
 
 ### Fase 1: Dependensi, Data Loader, & Kerangka Layout
-- [ ] Tambahkan `plotly>=5.20` ke `requirements.txt` dan install di `.venv`.
-- [ ] Di `src/streamlit/aqi_padang_app.py`, tambahkan `@st.cache_data` loader untuk `log/training_log.json` (mengakses `experiments["dengan_lag_aqi"]`, `experiments["hanya_cuaca_waktu"]`, `dataset`, `split`).
-- [ ] Perbarui *top navbar* menjadi 5 menu: `Overview`, `Eksplorasi Data`, `Evaluasi Model`, `Simulasi Prediksi`, `Metodologi`.
-- [ ] Rapikan CSS *Modern Clean Academic* dan tambahkan `@media (max-width: 768px)` agar grid KPI responsif.
-- [ ] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus.
-- [ ] Perbarui checkbox Fase 1 di `docs/IMPLEMENTATION_PLAN.md`, lalu commit & push ke branch `feat/fase-1-setup`.
+- [x] Tambahkan `plotly>=5.20` ke `requirements.txt` dan install di `.venv`.
+- [x] Di `src/streamlit/aqi_padang_app.py`, tambahkan `@st.cache_data` loader untuk `log/training_log.json` (mengakses `experiments["dengan_lag_aqi"]`, `experiments["hanya_cuaca_waktu"]`, `dataset`, `split`).
+- [x] Perbarui *top navbar* menjadi 5 menu: `Overview`, `Eksplorasi Data`, `Evaluasi Model`, `Simulasi Prediksi`, `Metodologi`.
+- [x] Rapikan CSS *Modern Clean Academic* dan tambahkan `@media (max-width: 768px)` agar grid KPI responsif.
+- [x] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus.
+- [x] Perbarui checkbox Fase 1 di `docs/IMPLEMENTATION_PLAN.md`, lalu commit & push ke branch `feat/fase-1-setup`.
 
 ### Fase 2: Halaman Overview
 - [ ] Tampilkan KPI performa model terpilih dari `log/training_log.json` (Akurasi Test, delta vs Baseline Persistensi, Macro-F1, Balanced Accuracy).

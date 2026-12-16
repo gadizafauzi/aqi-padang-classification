@@ -36,20 +36,37 @@ requirements.txt · .gitignore
 
 ## Cara Menjalankan
 
-### 1. Menjalankan Secara Lokal
-```bash
+Jalankan seluruh perintah dari direktori root proyek (`aqi-padang-classification/`).
+
+### 1. Setup Virtual Environment & Dependensi
+```powershell
+cd aqi-padang-classification
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# Windows CMD: .venv\Scripts\activate.bat
 # Linux/macOS: source .venv/bin/activate
 
 pip install -r requirements.txt
-python -m src.train
-streamlit run src/streamlit/aqi_padang_app.py
 ```
 
-### 2. Menjalankan Pengujian
-```bash
+### 2. Menjalankan Website (Streamlit)
+```powershell
+streamlit run src/streamlit/aqi_padang_app.py
+```
+Setelah berjalan, buka URL lokal yang tampil di terminal (umumnya `http://localhost:8501`). Tekan `Ctrl + C` untuk menghentikan server.
+
+### 3. Menjalankan Pengujian
+```powershell
+pytest -v
+# atau tanpa pytest:
 python tests/test_pipeline.py
+```
+
+### 4. (Opsional) Melatih Ulang Model & Memperbarui Log
+```powershell
+python -m src.train
 ```
 
 ## Contoh Penggunaan Inference (`src/predict.py`)
