@@ -17,7 +17,7 @@ Dokumen ini membagi pekerjaan pengembangan (khususnya pemolesan dashboard Stream
 |---|---|---|---|
 | **Fase 1** | Setup dependensi (`plotly`), helper loader `training_log.json`, & kerangka CSS/Navbar | `feat/fase-1-setup` | `[x]` Selesai |
 | **Fase 2** | Halaman **Overview** (KPI dinamis, ringkasan dataset, grafik tren Plotly) | `feat/fase-2-overview` | `[x]` Selesai |
-| **Fase 3** | Halaman **Eksplorasi Data** & **Metodologi** (filter tanggal, pola jam, 6 kategori AQI) | `feat/fase-3-eda-metodologi` | `[ ]` Belum mulai |
+| **Fase 3** | Halaman **Eksplorasi Data** & **Metodologi** (filter tanggal, pola jam, 6 kategori AQI) | `feat/fase-3-eda-metodologi` | `[x]` Selesai |
 | **Fase 4** | Halaman **Evaluasi Model** (perbandingan `dengan_lag_aqi` vs `hanya_cuaca_waktu`, Confusion Matrix, Distribution Shift) | `feat/fase-4-evaluasi` | `[ ]` Belum mulai |
 | **Fase 5** | Halaman **Simulasi Prediksi** (bar chart probabilitas semua kelas), audit UI `impeccable`, uji, & push | `feat/fase-5-prediksi-audit` | `[ ]` Belum mulai |
 
@@ -40,9 +40,9 @@ Dokumen ini membagi pekerjaan pengembangan (khususnya pemolesan dashboard Stream
 - [x] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus, perbarui checkbox Fase 2, lalu commit & push ke branch `feat/fase-2-overview`.
 
 ### Fase 3: Halaman Eksplorasi Data & Metodologi
-- [ ] Implementasikan halaman **Eksplorasi Data**: filter rentang tanggal, grafik distribusi kategori AQI (Plotly), grafik pola rata-rata AQI per jam WIB, dan tabel statistik deskriptif variabel cuaca.
-- [ ] Implementasikan halaman **Metodologi**: ringkasan alur pipeline (`pipeline.py`, `train.py`, `predict.py`), alasan pengecualian `aqicn`, dan panduan lengkap **6 kategori AQI-US** secara responsif.
-- [ ] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus, perbarui checkbox Fase 3, lalu commit & push ke branch `feat/fase-3-eda-metodologi`.
+- [x] Implementasikan halaman **Eksplorasi Data**: filter rentang tanggal, grafik distribusi kategori AQI (Plotly), grafik pola rata-rata AQI per jam WIB, dan tabel statistik deskriptif variabel cuaca.
+- [x] Implementasikan halaman **Metodologi**: ringkasan alur pipeline (`pipeline.py`, `train.py`, `predict.py`), alasan pengecualian `aqicn`, dan panduan lengkap **6 kategori AQI-US** secara responsif.
+- [x] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus, perbarui checkbox Fase 3, lalu commit & push ke branch `feat/fase-3-eda-metodologi`.
 
 ### Fase 4: Halaman Evaluasi Model
 - [ ] Implementasikan tabel & *grouped bar chart* (Plotly) perbandingan model dari `experiments["dengan_lag_aqi"]`, baseline persistensi, dan ringkasan `experiments["hanya_cuaca_waktu"]`.

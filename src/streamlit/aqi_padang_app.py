@@ -13,7 +13,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src.pipeline import CONFIG, aqi_to_category
+from src.pipeline import CATEGORY_LABELS, CONFIG, PARAMS, aqi_to_category
 from src.predict import SCHEMA, predict_input
 
 st.set_page_config(
@@ -315,34 +315,159 @@ def render_prediksi():
             )
 
 
-def render_tren():
-    st.subheader("📊 Tren Kualitas Udara & Pola Harian")
-    c_left, c_right = st.columns([3, 2])
+def render_eda():
+    st.subheader("🔍 Eksplorasi Data (EDA) — Lubukbergalung, Padang")
+    min_d = series["waktu_wib"].min().date()
+    max_d = series["waktu_wib"].max().date()
+
+    c_flt, c_info = st.columns([1.4, 2])
+    with c_flt:
+        date_range = st.date_input(
+            "Filter Rentang Tanggal (WIB):",
+            value=(min_d, max_d),
+            min_value=min_d,
+            max_value=max_d,
+        )
+    if isinstance(date_range, (tuple, list)) and len(date_range) == 2:
+        start_d, end_d = date_range
+    else:
+        start_d = end_d = date_range[0] if isinstance(date_range, (tuple, list)) else date_range
+
+    mask = (series["waktu_wib"].dt.date >= start_d) & (series["waktu_wib"].dt.date <= end_d)
+    filtered = series.loc[mask]
+
+    if filtered.empty:
+        st.warning("Tidak ada data pengamatan pada rentang tanggal tersebut.")
+        return
+
+    with c_info:
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Blok 3 Jam", f"{len(filtered):,}".replace(",", "."))
+        m2.metric("Rata-rata AQI", f"{filtered['aqius'].mean():.1f}")
+        m3.metric("AQI Minimum", f"{int(filtered['aqius'].min())}")
+        m4.metric("AQI Maksimum", f"{int(filtered['aqius'].max())}")
+
+    c_left, c_right = st.columns(2, gap="large")
     with c_left:
-        st.caption("Riwayat indeks kualitas udara (AQI) di Lubukbergalung")
-        st.line_chart(series.set_index("waktu_wib")["aqius"], height=280)
+        st.caption("Distribusi Kategori AQI-US pada Periode Terpilih")
+        counts = filtered["kategori"].value_counts()
+        cats = [c for c in CATEGORY_LABELS if c in counts.index]
+        vals = [int(counts[c]) for c in cats]
+        colors = [AQI_INFO[c]["color"] for c in cats]
+
+        fig_cat = go.Figure(
+            go.Bar(
+                x=cats,
+                y=vals,
+                marker_color=colors,
+                text=vals,
+                textposition="outside",
+                hovertemplate="<b>%{x}</b><br>Jumlah blok 3 jam: %{y}<extra></extra>",
+            )
+        )
+        fig_cat.update_layout(
+            height=330,
+            margin=dict(l=12, r=12, t=20, b=16),
+            plot_bgcolor="#ffffff",
+            paper_bgcolor="#ffffff",
+            xaxis=dict(title="", tickangle=-15),
+            yaxis=dict(title="Jumlah Pengamatan", gridcolor="#e2e8f0", rangemode="tozero"),
+        )
+        st.plotly_chart(fig_cat, use_container_width=True)
+
     with c_right:
-        st.caption("Rata-rata AQI berdasarkan jam (WIB) — semakin rendah semakin bersih")
-        by_hour = series.groupby("jam")["aqius"].mean().round(1)
-        st.bar_chart(by_hour.rename("Rata-rata AQI"), height=280)
+        st.caption("Pola Diurnal: Rata-rata AQI-US per Jam Lokal (WIB)")
+        by_hour = filtered.groupby("jam")["aqius"].mean().round(1).reset_index()
+        fig_hr = go.Figure(
+            go.Bar(
+                x=[f"{int(h):02d}:00" for h in by_hour["jam"]],
+                y=by_hour["aqius"],
+                marker_color="#0284c7",
+                text=by_hour["aqius"],
+                textposition="outside",
+                hovertemplate="<b>Jam %{x} WIB</b><br>Rata-rata AQI: %{y:.1f}<extra></extra>",
+            )
+        )
+        fig_hr.update_layout(
+            height=330,
+            margin=dict(l=12, r=12, t=20, b=16),
+            plot_bgcolor="#ffffff",
+            paper_bgcolor="#ffffff",
+            xaxis=dict(title="Jam Lokal (WIB)"),
+            yaxis=dict(title="Rata-rata AQI-US", gridcolor="#e2e8f0", rangemode="tozero"),
+        )
+        st.plotly_chart(fig_hr, use_container_width=True)
+
+    st.subheader("📋 Statistik Deskriptif AQI & Variabel Cuaca")
+    stat_cols = {
+        "aqius": "AQI-US",
+        "temperature_c": "Suhu (°C)",
+        "humidity_pct": "Kelembapan (%)",
+        "pressure_hpa": "Tekanan Udara (hPa)",
+        "wind_speed_ms": "Kecepatan Angin (m/s)",
+    }
+    stats = (
+        filtered[list(stat_cols)]
+        .agg(["count", "min", "mean", "std", "max"])
+        .T.rename(index=stat_cols, columns={"count": "N", "min": "Min", "mean": "Rata-rata", "std": "Std Dev", "max": "Maks"})
+    )
+    stats["N"] = stats["N"].astype(int)
+    for col_name in ["Min", "Rata-rata", "Std Dev", "Maks"]:
+        stats[col_name] = stats[col_name].round(2)
+    st.dataframe(stats, use_container_width=True)
 
 
 def render_panduan():
-    st.subheader("🧭 Panduan Kategori Kualitas Udara (AQI-US)")
-    g1, g2, g3, g4 = st.columns(4)
-    for col, cat_name in zip([g1, g2, g3, g4], ["Baik", "Sedang", "Tidak Sehat bagi Kelompok Sensitif", "Tidak Sehat"]):
-        info = AQI_INFO[cat_name]
-        with col:
-            st.markdown(
-                f"""
-                <div class="guide-card" style="border-top: 4px solid {info['color']};">
-                    <div style="font-weight:700; color:{info['color']}; font-size:0.95rem;">{cat_name}</div>
-                    <div style="font-size:0.8rem; color:#64748b; margin-bottom:0.4rem;">Indeks AQI: {info['range']}</div>
-                    <div style="font-size:0.85rem; color:#334155;">{info['saran']}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+    st.subheader("🧭 Panduan Lengkap 6 Kategori Kualitas Udara (AQI-US)")
+    all_cats = [c["label"] for c in CONFIG["aqi_categories"]]
+    for row_start in range(0, len(all_cats), 3):
+        cols = st.columns(3)
+        for col, cat_name in zip(cols, all_cats[row_start : row_start + 3]):
+            info = AQI_INFO[cat_name]
+            with col:
+                st.markdown(
+                    f"""
+                    <div class="guide-card" style="border-top: 4px solid {info['color']}; margin-bottom: 0.75rem;">
+                        <div style="font-weight:700; color:{info['color']}; font-size:0.95rem;">{cat_name}</div>
+                        <div style="font-size:0.8rem; color:#64748b; margin-bottom:0.4rem;">Indeks AQI: {info['range']}</div>
+                        <div style="font-size:0.85rem; color:#334155;">{info['saran']}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+
+def render_metodologi():
+    ds_meta = training_log["dataset"]
+    split = training_log["split"]
+    st.subheader("🔬 Metodologi Pipeline & Sumber Data")
+    st.info(
+        f"**Sumber Data:** {ds_meta['source']} · **Lokasi:** {ds_meta['location']} · "
+        f"**Periode:** {series['waktu_wib'].min():%d %b %Y} – {series['waktu_wib'].max():%d %b %Y} (WIB)."
+    )
+
+    c1, c2 = st.columns(2, gap="large")
+    with c1:
+        st.markdown(
+            """
+            #### 1. Pembersihan & Agregasi (`src/pipeline.py`)
+            - **Pembersihan data mentah:** Menghapus kolom `pm25_conc` (100% kosong), kolom konstan, dan baris duplikat hasil scraping berulang.
+            - **Pencegahan *leakage*:** Kolom `aqicn` dikecualikan sebagai fitur karena berkorelasi sangat tinggi (`r ≈ 0,99`) dengan `aqius`.
+            - **Agregasi blok 3 jam:** Nilai AQI diperbarui tiap 3 jam per `timestamp_data`, variabel cuaca dirata-ratakan, dan arah angin dihitung dengan **rata-rata vektor** (`sin`/`cos` + `arctan2`).
+            """
+        )
+    with c2:
+        st.markdown(
+            f"""
+            #### 2. Fitur, Split Kronologis & Validasi (`src/train.py`, `src/predict.py`)
+            - **Rekayasa fitur:** Penyandian siklikal jam & arah angin, serta fitur lag (`aqi_now`, `aqi_prev`, `aqi_roll_mean_4`) untuk memprediksi kategori pada `t + {PARAMS['horizon_steps']}` langkah (3 jam ke depan).
+            - **Pembagian kronologis (tanpa acak):** Train `{split['train']['n']}` (`{int(PARAMS['split']['train']*100)}%`) · Validasi `{split['valid']['n']}` (`{int(PARAMS['split']['valid']*100)}%`) · Uji `{split['test']['n']}` (`{int(PARAMS['split']['test']*100)}%`).
+            - **Tuning & Seed:** `TimeSeriesSplit` pada train, seleksi model terbaik pada validasi (`random_state={PARAMS['random_state']}`).
+            """
+        )
+
+    st.divider()
+    render_panduan()
 
 
 def render_overview():
@@ -495,20 +620,10 @@ if page == "Overview":
     render_overview()
 
 elif page == "Metodologi":
-    st.subheader("ℹ️ Metodologi & Sumber Data")
-    st.write(
-        "Layanan ini membantu warga di wilayah **Lubukbergalung, Padang, Sumatera Barat** "
-        "untuk memahami kondisi kualitas udara (AQI-US) dan mengantisipasi perubahan kualitas udara "
-        "dalam **3 jam ke depan** sebelum beraktivitas di luar ruangan."
-    )
-    st.info(
-        f"Data historis yang digunakan mencakup pengamatan kualitas udara dan cuaca pada periode "
-        f"**{series['waktu_wib'].min():%d %b %Y} – {series['waktu_wib'].max():%d %b %Y}**."
-    )
-    render_panduan()
+    render_metodologi()
 
 elif page == "Eksplorasi Data":
-    render_tren()
+    render_eda()
 
 elif page == "Evaluasi Model":
     st.subheader("📈 Evaluasi Model")
