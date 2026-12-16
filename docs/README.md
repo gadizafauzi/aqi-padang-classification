@@ -8,6 +8,8 @@ Dokumentasi ini dirancang agar **AI agent** maupun **developer** dapat memahami 
 |---|---|
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | Struktur direktori, alur pipeline data (`pipeline.py`), training (`train.py`), inference (`predict.py`), dan aplikasi Streamlit. |
 | [MODEL_AND_DATA.md](./MODEL_AND_DATA.md) | Detail dataset IQAir, skema fitur, *chronological split*, hasil eksperimen, dan catatan penting (*gotchas*). |
+| [WEB_SPEC.md](./WEB_SPEC.md) | Spesifikasi tampilan website Streamlit (dashboard demo ML untuk dosen), kebutuhan halaman, dan kriteria penerimaan. |
+| [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) | Rencana implementasi bertahap (Fase 1–5) beserta checklist progres agar agent bekerja terarah per fase. |
 | [GIT_WORKFLOW.md](./GIT_WORKFLOW.md) | Panduan bagi agent & developer untuk memeriksa status, melakukan commit, dan push ke repositori GitHub. |
 
 ---
@@ -63,3 +65,8 @@ pytest
    - Hyperparameter grid, rasio split, daftar fitur, dan `random_state: 42` ada di `config/params.yaml`.
 4. **Validasi input ketat di `src/predict.py`.** Setiap pemanggilan `predict_input(data)` akan melewati `validate_input(data)` yang melempar `ValueError` jika ada kolom hilang, bernilai `None`/`NaN`, bertipe `bool`/non-angka, atau di luar rentang `input_schema`.
 5. **Keamanan artefak `joblib`.** `load_artifact()` hanya memuat file `.joblib` hasil `src/train.py` milik proyek ini sendiri (di-cache dengan `@lru_cache(maxsize=2)`).
+6. **Anti-AI Slop, Anti-Halusinasi, & Sumber Jelas.**
+   - Jangan menulis teks generik/bertele-tele (*AI slop*), klaim yang tidak terbukti, atau mengarang angka metrik/referensi.
+   - Seluruh angka evaluasi dan profil data **wajib** merujuk langsung ke `log/training_log.json`, `config/*.yaml`, atau `data/processed/*.csv`.
+   - Sumber data proyek harus selalu disebutkan secara jelas (IQAir untuk wilayah Lubukbergalung, Padang, serta rujukan resmi BMKG/KLHK sebagai disclaimer).
+7. **Kerjakan per fase.** Untuk tugas implementasi bertahap, ikuti dan perbarui progres di [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) satu fase pada satu waktu agar tidak melebihi batas konteks agent.

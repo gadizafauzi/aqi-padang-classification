@@ -75,13 +75,14 @@ git commit -m "<pesan commit>"
 ```
 
 ### Langkah 6: Push ke GitHub
-```bash
-git push origin main
-```
-Jika user meminta bekerja di branch terpisah (mis. `feature/...` atau `docs/...`), buat branch terlebih dahulu dan push ke branch tersebut:
+Untuk pekerjaan bertahap per fase sesuai [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md), **selalu buat branch baru di awal fase** (mis. `feat/fase-1-setup`) dan push ke branch tersebut:
 ```bash
 git checkout -b <nama-branch>
 git push -u origin <nama-branch>
+```
+Jika memang diminta langsung ke branch utama:
+```bash
+git push origin main
 ```
 
 ---
