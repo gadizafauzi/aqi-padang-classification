@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from src.pipeline import CONFIG, aqi_to_category
@@ -195,8 +196,18 @@ def load_training_log() -> dict:
         return json.load(f)
 
 
+@st.cache_data
+def load_dataset_counts() -> dict:
+    raw_path = ROOT / CONFIG["paths"]["raw_data"]
+    sup_path = ROOT / CONFIG["paths"]["supervised_data"]
+    raw_n = sum(1 for _ in open(raw_path, encoding="utf-8")) - 1 if raw_path.exists() else None
+    sup_n = sum(1 for _ in open(sup_path, encoding="utf-8")) - 1 if sup_path.exists() else None
+    return {"raw_n": raw_n, "sup_n": sup_n}
+
+
 series = load_series()
 training_log = load_training_log()
+dataset_counts = load_dataset_counts()
 last = series.iloc[-1]
 last_cat = last["kategori"]
 last_info = AQI_INFO.get(last_cat, AQI_INFO["Sedang"])
@@ -334,66 +345,154 @@ def render_panduan():
             )
 
 
-# ----------------------------------------------------------------------------- PAGES
-if page == "Overview":
-    hero_l, hero_r = st.columns([1.25, 1], gap="large")
-    with hero_l:
+def render_overview():
+    lag_exp = training_log["experiments"]["dengan_lag_aqi"]
+    sel_name = lag_exp["selected_model"]
+    sel_m = lag_exp["test"][sel_name]
+    pers_m = lag_exp["baselines"]["persistensi_test"]
+    split = training_log["split"]
+    ds_meta = training_log["dataset"]
+
+    st.markdown(
+        f"""
+        <div class="pill-tag">● DASHBOARD ML · {ds_meta['location'].upper()}</div>
+        <h1 class="hero-title" style="font-size:2.1rem; margin-bottom:0.5rem;">
+            Prediksi Kategori Kualitas Udara (AQI-US) 3 Jam ke Depan
+        </h1>
+        <p class="hero-desc" style="margin-bottom:1.1rem;">
+            Sumber data: {ds_meta['source']} · Periode pengamatan:
+            <b>{series['waktu_wib'].min():%d %b %Y} – {series['waktu_wib'].max():%d %b %Y}</b> (WIB).
+        </p>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric(
+        "Akurasi Uji (Test)",
+        f"{sel_m['accuracy']:.2f}",
+        f"{sel_m['accuracy'] - pers_m['accuracy']:+.2f} vs Persistensi ({pers_m['accuracy']:.2f})",
+    )
+    k2.metric(
+        "Macro-F1 (Test)",
+        f"{sel_m['macro_f1']:.2f}",
+        f"{sel_m['macro_f1'] - pers_m['macro_f1']:+.2f} vs Persistensi ({pers_m['macro_f1']:.2f})",
+    )
+    k3.metric(
+        "Balanced Accuracy",
+        f"{sel_m['balanced_accuracy']:.2f}",
+        f"{sel_m['balanced_accuracy'] - pers_m['balanced_accuracy']:+.2f} vs Persistensi ({pers_m['balanced_accuracy']:.2f})",
+    )
+    params_str = ", ".join(f"{k}={v}" for k, v in sel_m.get("best_params", {}).items())
+    k4.metric(
+        "Model Terpilih",
+        f"{sel_name.upper()} + Lag AQI",
+        params_str or "dengan_lag_aqi",
+    )
+
+    st.divider()
+
+    c_ds, c_sp = st.columns([1.2, 1], gap="large")
+    with c_ds:
+        st.subheader("📦 Ringkasan Dataset & Pipeline")
+        raw_n = dataset_counts["raw_n"]
+        sup_n = dataset_counts["sup_n"] or (split["train"]["n"] + split["valid"]["n"] + split["test"]["n"])
+        raw_txt = f"{raw_n:,}".replace(",", ".") if raw_n is not None else "—"
+        ser_txt = f"{len(series):,}".replace(",", ".")
+        sup_txt = f"{sup_n:,}".replace(",", ".")
         st.markdown(
             f"""
-            <div class="pill-tag">● STANDAR AQI-US · LUBUKBERGALUNG, PADANG</div>
-            <h1 class="hero-title">Sistem Pemantauan dan Prediksi Kualitas Udara Berbasis AI</h1>
-            <p class="hero-desc">
-                Platform informasi kualitas udara untuk masyarakat Lubukbergalung, Padang, Sumatera Barat.
-                Pantau kondisi udara terkini dan cek proyeksi risiko kesehatan <b>3 jam ke depan</b>.
-            </p>
-            <div class="stat-grid">
+            <div class="stat-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:0.8rem;">
                 <div class="stat-box">
-                    <div class="stat-val">{int(last['aqius'])}</div>
-                    <div class="stat-lbl">AQI Terakhir</div>
+                    <div class="stat-val">{raw_txt}</div>
+                    <div class="stat-lbl">Baris Mentah (1 Jam)</div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-val">{last['temperature_c']:.0f}°C</div>
-                    <div class="stat-lbl">Suhu Udara</div>
+                    <div class="stat-val">{ser_txt}</div>
+                    <div class="stat-lbl">Blok 3 Jam</div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-val">{last['humidity_pct']:.0f}%</div>
-                    <div class="stat-lbl">Kelembapan</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-val" style="color:{last_info['color']}; font-size:1.1rem; padding-top:0.2rem;">{last_cat.split()[0]}</div>
-                    <div class="stat-lbl">Status Udara</div>
+                    <div class="stat-val">{sup_txt}</div>
+                    <div class="stat-lbl">Dataset Supervised</div>
                 </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-        b1, b2, _ = st.columns([1.2, 1.1, 0.7])
+        st.caption(
+            f"Pembagian kronologis: **Train** {split['train']['n']} baris · "
+            f"**Valid** {split['valid']['n']} baris · "
+            f"**Test** {split['test']['n']} baris ({split['test']['start'][:10]} s.d. {split['test']['end'][:10]})."
+        )
+
+    with c_sp:
+        st.subheader("🌤️ Kondisi Pengamatan Terakhir")
+        st.markdown(
+            f"""
+            <div class="status-card" style="background:{last_info['bg']}; border-left-color:{last_info['color']}; color:#0f172a; margin-top:0.2rem;">
+                <span class="badge" style="background:{last_info['color']};">AQI {int(last['aqius'])} · {last_cat}</span>
+                <div style="font-size:0.9rem; margin-top:0.25rem;">
+                    <b>Waktu:</b> {last['waktu_wib']:%d %b %Y, %H:%M} WIB<br>
+                    <b>Cuaca:</b> {last['temperature_c']:.1f}°C · Kelembapan {last['humidity_pct']:.0f}% · Angin {last['wind_speed_ms']:.1f} m/s
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        b1, b2 = st.columns(2)
         with b1:
-            if st.button("Simulasi Prediksi →", type="primary", use_container_width=True):
+            if st.button("Simulasi Prediksi →", type="primary", use_container_width=True, key="ov_pred"):
                 st.session_state.nav_page = "Simulasi Prediksi"
                 st.rerun()
         with b2:
-            if st.button("Eksplorasi Data", use_container_width=True):
-                st.session_state.nav_page = "Eksplorasi Data"
+            if st.button("Lihat Evaluasi Model", use_container_width=True, key="ov_eval"):
+                st.session_state.nav_page = "Evaluasi Model"
                 st.rerun()
 
-    with hero_r:
-        st.markdown(
-            f"""
-            <div class="station-card">
-                <div class="station-pill">PUSAT DATA ATMOSFERIK</div>
-                <div class="station-title">Stasiun Pemantauan Kualitas Udara Lubukbergalung</div>
-                <div class="station-sub">
-                    Koordinat: -0.9471° LS, 100.4172° BT · Pembaruan terakhir: {last['waktu_wib']:%d %b %Y, %H:%M} WIB.<br>
-                    Status saat ini: <b>{last_cat}</b> — {last_info['saran']}
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+    st.subheader("📈 Tren Historis AQI-US (Blok 3 Jam)")
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(
+            x=series["waktu_wib"],
+            y=series["aqius"],
+            mode="lines",
+            name="AQI-US",
+            line=dict(color="#0f294a", width=2),
+            customdata=series["kategori"],
+            hovertemplate="<b>%{x|%d %b %Y %H:%M} WIB</b><br>AQI-US: %{y}<br>Kategori: %{customdata}<extra></extra>",
         )
+    )
+    thresholds = [
+        (50, "#16a34a", "Batas Baik (50)"),
+        (100, "#ca8a04", "Batas Sedang (100)"),
+        (150, "#ea580c", "Batas Kelompok Sensitif (150)"),
+    ]
+    for y_val, color, label in thresholds:
+        fig.add_hline(
+            y=y_val,
+            line_dash="dash",
+            line_color=color,
+            line_width=1.3,
+            annotation_text=label,
+            annotation_position="top left",
+            annotation_font_color=color,
+            annotation_font_size=11,
+        )
+    fig.update_layout(
+        height=380,
+        margin=dict(l=16, r=16, t=24, b=16),
+        plot_bgcolor="#ffffff",
+        paper_bgcolor="#ffffff",
+        xaxis=dict(title="Waktu (WIB)", gridcolor="#e2e8f0", showgrid=True),
+        yaxis=dict(title="Indeks AQI-US", gridcolor="#e2e8f0", showgrid=True, rangemode="tozero"),
+        hovermode="x unified",
+    )
+    st.plotly_chart(fig, use_container_width=True)
 
-    st.divider()
-    render_panduan()
+
+# ----------------------------------------------------------------------------- PAGES
+if page == "Overview":
+    render_overview()
 
 elif page == "Metodologi":
     st.subheader("ℹ️ Metodologi & Sumber Data")

@@ -16,7 +16,7 @@ Dokumen ini membagi pekerjaan pengembangan (khususnya pemolesan dashboard Stream
 | Fase | Fokus Pekerjaan | Branch | Status |
 |---|---|---|---|
 | **Fase 1** | Setup dependensi (`plotly`), helper loader `training_log.json`, & kerangka CSS/Navbar | `feat/fase-1-setup` | `[x]` Selesai |
-| **Fase 2** | Halaman **Overview** (KPI dinamis, ringkasan dataset, grafik tren Plotly) | `feat/fase-2-overview` | `[ ]` Belum mulai |
+| **Fase 2** | Halaman **Overview** (KPI dinamis, ringkasan dataset, grafik tren Plotly) | `feat/fase-2-overview` | `[x]` Selesai |
 | **Fase 3** | Halaman **Eksplorasi Data** & **Metodologi** (filter tanggal, pola jam, 6 kategori AQI) | `feat/fase-3-eda-metodologi` | `[ ]` Belum mulai |
 | **Fase 4** | Halaman **Evaluasi Model** (perbandingan `dengan_lag_aqi` vs `hanya_cuaca_waktu`, Confusion Matrix, Distribution Shift) | `feat/fase-4-evaluasi` | `[ ]` Belum mulai |
 | **Fase 5** | Halaman **Simulasi Prediksi** (bar chart probabilitas semua kelas), audit UI `impeccable`, uji, & push | `feat/fase-5-prediksi-audit` | `[ ]` Belum mulai |
@@ -34,10 +34,10 @@ Dokumen ini membagi pekerjaan pengembangan (khususnya pemolesan dashboard Stream
 - [x] Perbarui checkbox Fase 1 di `docs/IMPLEMENTATION_PLAN.md`, lalu commit & push ke branch `feat/fase-1-setup`.
 
 ### Fase 2: Halaman Overview
-- [ ] Tampilkan KPI performa model terpilih dari `log/training_log.json` (Akurasi Test, delta vs Baseline Persistensi, Macro-F1, Balanced Accuracy).
-- [ ] Tampilkan ringkasan dataset (`data_udara.csv` → `dataset_3h.csv` → `dataset_supervised.csv` beserta rentang tanggal WIB dan rasio split `70/15/15`).
-- [ ] Buat grafik tren AQI interaktif menggunakan **Plotly** dengan garis batas horizontal kategori AQI (`50`, `100`, `150`).
-- [ ] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus, perbarui checkbox Fase 2, lalu commit & push ke branch `feat/fase-2-overview`.
+- [x] Tampilkan KPI performa model terpilih dari `log/training_log.json` (Akurasi Test, delta vs Baseline Persistensi, Macro-F1, Balanced Accuracy).
+- [x] Tampilkan ringkasan dataset (`data_udara.csv` → `dataset_3h.csv` → `dataset_supervised.csv` beserta rentang tanggal WIB dan rasio split `70/15/15`).
+- [x] Buat grafik tren AQI interaktif menggunakan **Plotly** dengan garis batas horizontal kategori AQI (`50`, `100`, `150`).
+- [x] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus, perbarui checkbox Fase 2, lalu commit & push ke branch `feat/fase-2-overview`.
 
 ### Fase 3: Halaman Eksplorasi Data & Metodologi
 - [ ] Implementasikan halaman **Eksplorasi Data**: filter rentang tanggal, grafik distribusi kategori AQI (Plotly), grafik pola rata-rata AQI per jam WIB, dan tabel statistik deskriptif variabel cuaca.
