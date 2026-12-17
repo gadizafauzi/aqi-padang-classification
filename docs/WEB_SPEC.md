@@ -81,8 +81,8 @@ Seluruh angka metrik dan *confusion matrix* dibaca **secara dinamis** dari `log/
 
 ## 5. Kriteria Penerimaan (*Acceptance Criteria*)
 
-- [ ] Aplikasi berjalan lancar via `streamlit run src/streamlit/aqi_padang_app.py` tanpa error/warning di terminal.
-- [ ] Seluruh 5 menu navigasi (`Overview`, `Eksplorasi Data`, `Evaluasi Model`, `Simulasi Prediksi`, `Metodologi`) berfungsi dan menampilkan data dinamis dari `dataset_3h.csv` dan `log/training_log.json`.
-- [ ] Halaman `Evaluasi Model` menampilkan perbandingan skenario lengkap, *confusion matrix*, dan penjelasan *distribution shift*.
-- [ ] Halaman `Simulasi Prediksi` menampilkan bar chart probabilitas untuk semua kelas AQI.
-- [ ] Seluruh pengujian di `tests/test_pipeline.py` tetap lulus (`11/11`).
+- [x] Aplikasi berjalan lancar via `streamlit run src/streamlit/aqi_padang_app.py` tanpa error/warning di terminal.
+- [x] Seluruh 5 menu navigasi (`Overview`, `Eksplorasi Data`, `Evaluasi Model`, `Simulasi Prediksi`, `Metodologi`) berfungsi dan menampilkan data dinamis dari `dataset_3h.csv` dan `log/training_log.json`.
+- [x] Halaman `Evaluasi Model` menampilkan perbandingan skenario lengkap, *confusion matrix*, dan penjelasan *distribution shift*.
+- [x] Halaman `Simulasi Prediksi` menampilkan bar chart probabilitas untuk semua kelas AQI.
+- [x] Seluruh pengujian di `tests/test_pipeline.py` tetap lulus (`11/11`).

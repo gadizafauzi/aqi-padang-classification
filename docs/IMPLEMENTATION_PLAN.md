@@ -15,43 +15,43 @@ Dokumen ini membagi pekerjaan pengembangan (khususnya pemolesan dashboard Stream
 
 | Fase | Fokus Pekerjaan | Branch | Status |
 |---|---|---|---|
-| **Fase 1** | Setup dependensi (`plotly`), helper loader `training_log.json`, & kerangka CSS/Navbar | `feat/fase-1-setup` | `[ ]` Belum mulai |
-| **Fase 2** | Halaman **Overview** (KPI dinamis, ringkasan dataset, grafik tren Plotly) | `feat/fase-2-overview` | `[ ]` Belum mulai |
-| **Fase 3** | Halaman **Eksplorasi Data** & **Metodologi** (filter tanggal, pola jam, 6 kategori AQI) | `feat/fase-3-eda-metodologi` | `[ ]` Belum mulai |
-| **Fase 4** | Halaman **Evaluasi Model** (perbandingan `dengan_lag_aqi` vs `hanya_cuaca_waktu`, Confusion Matrix, Distribution Shift) | `feat/fase-4-evaluasi` | `[ ]` Belum mulai |
-| **Fase 5** | Halaman **Simulasi Prediksi** (bar chart probabilitas semua kelas), audit UI `impeccable`, uji, & push | `feat/fase-5-prediksi-audit` | `[ ]` Belum mulai |
+| **Fase 1** | Setup dependensi (`plotly`), helper loader `training_log.json`, & kerangka CSS/Navbar | `feat/fase-1-setup` | `[x]` Selesai |
+| **Fase 2** | Halaman **Overview** (KPI dinamis, ringkasan dataset, grafik tren Plotly) | `feat/fase-2-overview` | `[x]` Selesai |
+| **Fase 3** | Halaman **Eksplorasi Data** & **Metodologi** (filter tanggal, pola jam, 6 kategori AQI) | `feat/fase-3-eda-metodologi` | `[x]` Selesai |
+| **Fase 4** | Halaman **Evaluasi Model** (perbandingan `dengan_lag_aqi` vs `hanya_cuaca_waktu`, Confusion Matrix, Distribution Shift) | `feat/fase-4-evaluasi` | `[x]` Selesai |
+| **Fase 5** | Halaman **Simulasi Prediksi** (bar chart probabilitas semua kelas), audit UI `impeccable`, uji, & push | `feat/fase-5-prediksi-audit` | `[x]` Selesai |
 
 ---
 
 ## Detail Tugas per Fase
 
 ### Fase 1: Dependensi, Data Loader, & Kerangka Layout
-- [ ] Tambahkan `plotly>=5.20` ke `requirements.txt` dan install di `.venv`.
-- [ ] Di `src/streamlit/aqi_padang_app.py`, tambahkan `@st.cache_data` loader untuk `log/training_log.json` (mengakses `experiments["dengan_lag_aqi"]`, `experiments["hanya_cuaca_waktu"]`, `dataset`, `split`).
-- [ ] Perbarui *top navbar* menjadi 5 menu: `Overview`, `Eksplorasi Data`, `Evaluasi Model`, `Simulasi Prediksi`, `Metodologi`.
-- [ ] Rapikan CSS *Modern Clean Academic* dan tambahkan `@media (max-width: 768px)` agar grid KPI responsif.
-- [ ] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus.
-- [ ] Perbarui checkbox Fase 1 di `docs/IMPLEMENTATION_PLAN.md`, lalu commit & push ke branch `feat/fase-1-setup`.
+- [x] Tambahkan `plotly>=5.20` ke `requirements.txt` dan install di `.venv`.
+- [x] Di `src/streamlit/aqi_padang_app.py`, tambahkan `@st.cache_data` loader untuk `log/training_log.json` (mengakses `experiments["dengan_lag_aqi"]`, `experiments["hanya_cuaca_waktu"]`, `dataset`, `split`).
+- [x] Perbarui *top navbar* menjadi 5 menu: `Overview`, `Eksplorasi Data`, `Evaluasi Model`, `Simulasi Prediksi`, `Metodologi`.
+- [x] Rapikan CSS *Modern Clean Academic* dan tambahkan `@media (max-width: 768px)` agar grid KPI responsif.
+- [x] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus.
+- [x] Perbarui checkbox Fase 1 di `docs/IMPLEMENTATION_PLAN.md`, lalu commit & push ke branch `feat/fase-1-setup`.
 
 ### Fase 2: Halaman Overview
-- [ ] Tampilkan KPI performa model terpilih dari `log/training_log.json` (Akurasi Test, delta vs Baseline Persistensi, Macro-F1, Balanced Accuracy).
-- [ ] Tampilkan ringkasan dataset (`data_udara.csv` → `dataset_3h.csv` → `dataset_supervised.csv` beserta rentang tanggal WIB dan rasio split `70/15/15`).
-- [ ] Buat grafik tren AQI interaktif menggunakan **Plotly** dengan garis batas horizontal kategori AQI (`50`, `100`, `150`).
-- [ ] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus, perbarui checkbox Fase 2, lalu commit & push ke branch `feat/fase-2-overview`.
+- [x] Tampilkan KPI performa model terpilih dari `log/training_log.json` (Akurasi Test, delta vs Baseline Persistensi, Macro-F1, Balanced Accuracy).
+- [x] Tampilkan ringkasan dataset (`data_udara.csv` → `dataset_3h.csv` → `dataset_supervised.csv` beserta rentang tanggal WIB dan rasio split `70/15/15`).
+- [x] Buat grafik tren AQI interaktif menggunakan **Plotly** dengan garis batas horizontal kategori AQI (`50`, `100`, `150`).
+- [x] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus, perbarui checkbox Fase 2, lalu commit & push ke branch `feat/fase-2-overview`.
 
 ### Fase 3: Halaman Eksplorasi Data & Metodologi
-- [ ] Implementasikan halaman **Eksplorasi Data**: filter rentang tanggal, grafik distribusi kategori AQI (Plotly), grafik pola rata-rata AQI per jam WIB, dan tabel statistik deskriptif variabel cuaca.
-- [ ] Implementasikan halaman **Metodologi**: ringkasan alur pipeline (`pipeline.py`, `train.py`, `predict.py`), alasan pengecualian `aqicn`, dan panduan lengkap **6 kategori AQI-US** secara responsif.
-- [ ] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus, perbarui checkbox Fase 3, lalu commit & push ke branch `feat/fase-3-eda-metodologi`.
+- [x] Implementasikan halaman **Eksplorasi Data**: filter rentang tanggal, grafik distribusi kategori AQI (Plotly), grafik pola rata-rata AQI per jam WIB, dan tabel statistik deskriptif variabel cuaca.
+- [x] Implementasikan halaman **Metodologi**: ringkasan alur pipeline (`pipeline.py`, `train.py`, `predict.py`), alasan pengecualian `aqicn`, dan panduan lengkap **6 kategori AQI-US** secara responsif.
+- [x] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus, perbarui checkbox Fase 3, lalu commit & push ke branch `feat/fase-3-eda-metodologi`.
 
 ### Fase 4: Halaman Evaluasi Model
-- [ ] Implementasikan tabel & *grouped bar chart* (Plotly) perbandingan model dari `experiments["dengan_lag_aqi"]`, baseline persistensi, dan ringkasan `experiments["hanya_cuaca_waktu"]`.
-- [ ] Implementasikan heatmap **Confusion Matrix** interaktif (Plotly) pada data uji kronologis (`89` titik).
-- [ ] Tambahkan panel **Catatan Kritis (*Distribution Shift*)** yang menjelaskan secara akurat kondisi data uji November (`Baik` & `Sedang`) serta recall kelas `Sedang` berdasarkan angka di `training_log.json`.
-- [ ] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus, perbarui checkbox Fase 4, lalu commit & push ke branch `feat/fase-4-evaluasi`.
+- [x] Implementasikan tabel & *grouped bar chart* (Plotly) perbandingan model dari `experiments["dengan_lag_aqi"]`, baseline persistensi, dan ringkasan `experiments["hanya_cuaca_waktu"]`.
+- [x] Implementasikan heatmap **Confusion Matrix** interaktif (Plotly) pada data uji kronologis (`89` titik).
+- [x] Tambahkan panel **Catatan Kritis (*Distribution Shift*)** yang menjelaskan secara akurat kondisi data uji November (`Baik` & `Sedang`) serta recall kelas `Sedang` berdasarkan angka di `training_log.json`.
+- [x] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus, perbarui checkbox Fase 4, lalu commit & push ke branch `feat/fase-4-evaluasi`.
 
 ### Fase 5: Halaman Simulasi Prediksi, Audit UI, Uji Final, & Push
-- [ ] Perbarui halaman **Simulasi Prediksi** agar menampilkan *horizontal bar chart* (Plotly) probabilitas seluruh kelas dari `out["probability"]`.
-- [ ] Lakukan audit visual & UX copy sesuai prinsip `impeccable` (pastikan bebas teks pengisi/AI slop dan sumber data tertulis jelas: IQAir + disclaimer BMKG/KLHK).
-- [ ] Jalankan `streamlit run src/streamlit/aqi_padang_app.py` (cek tanpa error) dan `python tests/test_pipeline.py` (`11/11` lulus).
-- [ ] Commit & push ke branch `feat/fase-5-prediksi-audit` sesuai panduan di [GIT_WORKFLOW.md](./GIT_WORKFLOW.md).
+- [x] Perbarui halaman **Simulasi Prediksi** agar menampilkan *horizontal bar chart* (Plotly) probabilitas seluruh kelas dari `out["probability"]`.
+- [x] Lakukan audit visual & UX copy sesuai prinsip `impeccable` (pastikan bebas teks pengisi/AI slop dan sumber data tertulis jelas: IQAir + disclaimer BMKG/KLHK).
+- [x] Jalankan `streamlit run src/streamlit/aqi_padang_app.py` (cek tanpa error) dan `python tests/test_pipeline.py` (`11/11` lulus).
+- [x] Commit & push ke branch `feat/fase-5-prediksi-audit` sesuai panduan di [GIT_WORKFLOW.md](./GIT_WORKFLOW.md).
