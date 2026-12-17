@@ -82,8 +82,9 @@ st.markdown(
     """
     <style>
     [data-testid="stSidebar"], [data-testid="collapsedControl"] { display: none; }
-    [data-testid="stHeader"] { background: transparent; height: 0; }
-    .block-container { max-width: 1180px; padding-top: 1.1rem; padding-bottom: 3rem; }
+    [data-testid="stHeader"] { background: transparent; pointer-events: none; }
+    [data-testid="stToolbar"] { pointer-events: auto; }
+    .block-container { max-width: 1180px; padding-top: 3.4rem; padding-bottom: 3rem; }
 
     /* Navbar styling */
     div[data-testid="stHorizontalBlock"]:first-of-type {
@@ -216,7 +217,7 @@ last_info = AQI_INFO.get(last_cat, AQI_INFO["Sedang"])
 if "nav_page" not in st.session_state:
     st.session_state.nav_page = "Overview"
 
-c_brand, c_sp, c_n1, c_n2, c_n3, c_n4, c_cta = st.columns([2.4, 0.4, 0.95, 1.2, 1.2, 1.0, 1.35])
+c_brand, c_sp, c_n1, c_n2, c_n3, c_n4, c_cta = st.columns([2.2, 0.2, 0.9, 1.2, 1.2, 1.0, 1.5])
 with c_brand:
     st.markdown(
         """
@@ -299,7 +300,7 @@ def render_prediksi():
         else:
             pred_cat = out["prediction"]
             pred_info = AQI_INFO.get(pred_cat, AQI_INFO["Sedang"])
-            conf = max(out["probability"].values()) * 100
+            pred_prob = out["probability"].get(pred_cat, max(out["probability"].values())) * 100
 
             st.markdown(
                 f"""
@@ -308,7 +309,7 @@ def render_prediksi():
                     <div style="font-size:0.95rem; margin-top:0.3rem;">
                         <b>Rekomendasi:</b> {pred_info['saran']}<br>
                         <span style="color:#475569; font-size:0.85rem;">
-                            Keyakinan model ({out['model_name']}): <b>{conf:.1f}%</b> ·
+                            Probabilitas kelas terpilih ({out['model_name']}): <b>{pred_prob:.1f}%</b> ·
                             Baseline persistensi (AQI saat ini): <b>{out['persistence_baseline']}</b>
                         </span>
                     </div>
@@ -339,6 +340,7 @@ def render_prediksi():
                 margin=dict(l=12, r=40, t=12, b=16),
                 plot_bgcolor="#ffffff",
                 paper_bgcolor="#ffffff",
+                font=dict(color="#0f172a"),
                 xaxis=dict(title="Probabilitas (%)", range=[0, 110], gridcolor="#e2e8f0"),
                 yaxis=dict(title=""),
             )
@@ -400,6 +402,7 @@ def render_eda():
             margin=dict(l=12, r=12, t=20, b=16),
             plot_bgcolor="#ffffff",
             paper_bgcolor="#ffffff",
+            font=dict(color="#0f172a"),
             xaxis=dict(title="", tickangle=-15),
             yaxis=dict(title="Jumlah Pengamatan", gridcolor="#e2e8f0", rangemode="tozero"),
         )
@@ -423,6 +426,7 @@ def render_eda():
             margin=dict(l=12, r=12, t=20, b=16),
             plot_bgcolor="#ffffff",
             paper_bgcolor="#ffffff",
+            font=dict(color="#0f172a"),
             xaxis=dict(title="Jam Lokal (WIB)"),
             yaxis=dict(title="Rata-rata AQI-US", gridcolor="#e2e8f0", rangemode="tozero"),
         )
@@ -638,6 +642,7 @@ def render_overview():
         margin=dict(l=16, r=16, t=24, b=16),
         plot_bgcolor="#ffffff",
         paper_bgcolor="#ffffff",
+        font=dict(color="#0f172a"),
         xaxis=dict(title="Waktu (WIB)", gridcolor="#e2e8f0", showgrid=True),
         yaxis=dict(title="Indeks AQI-US", gridcolor="#e2e8f0", showgrid=True, rangemode="tozero"),
         hovermode="x unified",
@@ -746,6 +751,7 @@ def render_evaluasi():
         margin=dict(l=16, r=16, t=28, b=16),
         plot_bgcolor="#ffffff",
         paper_bgcolor="#ffffff",
+        font=dict(color="#0f172a"),
         yaxis=dict(title="Skor (0 – 1)", range=[0, 1.05], gridcolor="#e2e8f0"),
         xaxis=dict(title="", tickangle=-20),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
@@ -804,6 +810,9 @@ def render_evaluasi():
         fig_cm.update_layout(
             height=360,
             margin=dict(l=16, r=16, t=24, b=16),
+            plot_bgcolor="#ffffff",
+            paper_bgcolor="#ffffff",
+            font=dict(color="#0f172a"),
             xaxis=dict(title="Prediksi", side="bottom"),
             yaxis=dict(title="Aktual", autorange="reversed"),
         )
