@@ -615,6 +615,197 @@ def render_overview():
     st.plotly_chart(fig, use_container_width=True)
 
 
+def render_evaluasi():
+    lag_exp = training_log["experiments"]["dengan_lag_aqi"]
+    wo_exp = training_log["experiments"]["hanya_cuaca_waktu"]
+    split = training_log["split"]
+    sel_name = lag_exp["selected_model"]
+    pers_m = lag_exp["baselines"]["persistensi_test"]
+    maj_m = lag_exp["baselines"]["mayoritas_test"]
+
+    st.subheader("📈 Evaluasi Model & Perbandingan Skenario")
+    st.caption(
+        f"Evaluasi pada data uji kronologis (**{split['test']['n']} titik**, "
+        f"{split['test']['start'][:10]} s.d. {split['test']['end'][:10]}) "
+        f"setelah pemilihan model pada set validasi ({split['valid']['n']} titik)."
+    )
+
+    rows = [
+        {
+            "Model": "Baseline Persistensi",
+            "Skenario": "baseline",
+            "Akurasi": pers_m["accuracy"],
+            "Balanced Acc.": pers_m["balanced_accuracy"],
+            "Macro-F1": pers_m["macro_f1"],
+            "Valid Macro-F1": lag_exp["baselines"]["persistensi_valid"]["macro_f1"],
+        },
+        {
+            "Model": "Baseline Mayoritas",
+            "Skenario": "baseline",
+            "Akurasi": maj_m["accuracy"],
+            "Balanced Acc.": maj_m["balanced_accuracy"],
+            "Macro-F1": maj_m["macro_f1"],
+            "Valid Macro-F1": lag_exp["baselines"]["mayoritas_valid"]["macro_f1"],
+        },
+    ]
+    for name, m in lag_exp["test"].items():
+        tag = f"{name} ★" if name == sel_name else name
+        rows.append(
+            {
+                "Model": tag,
+                "Skenario": "dengan_lag_aqi",
+                "Akurasi": m["accuracy"],
+                "Balanced Acc.": m["balanced_accuracy"],
+                "Macro-F1": m["macro_f1"],
+                "Valid Macro-F1": m["valid_macro_f1"],
+            }
+        )
+
+    df_lag = pd.DataFrame(rows).sort_values(by=["Macro-F1", "Akurasi"], ascending=False).reset_index(drop=True)
+
+    wo_rows = [
+        {
+            "Model": f"{name} ★" if name == wo_exp["selected_model"] else name,
+            "Skenario": "hanya_cuaca_waktu",
+            "Akurasi": m["accuracy"],
+            "Balanced Acc.": m["balanced_accuracy"],
+            "Macro-F1": m["macro_f1"],
+            "Valid Macro-F1": m["valid_macro_f1"],
+        }
+        for name, m in wo_exp["test"].items()
+    ]
+    df_wo = pd.DataFrame(wo_rows).sort_values(by=["Macro-F1", "Akurasi"], ascending=False).reset_index(drop=True)
+    best_wo = wo_exp["test"][wo_exp["selected_model"]]
+
+    # Grouped bar chart perbandingan metrik utama
+    chart_df = pd.concat(
+        [
+            df_lag,
+            pd.DataFrame(
+                [
+                    {
+                        "Model": f"Terbaik Cuaca+Jam ({wo_exp['selected_model']})",
+                        "Skenario": "hanya_cuaca_waktu",
+                        "Akurasi": best_wo["accuracy"],
+                        "Balanced Acc.": best_wo["balanced_accuracy"],
+                        "Macro-F1": best_wo["macro_f1"],
+                        "Valid Macro-F1": best_wo["valid_macro_f1"],
+                    }
+                ]
+            ),
+        ],
+        ignore_index=True,
+    )
+
+    fig_cmp = go.Figure()
+    for metric_col, color in [("Akurasi", "#0f294a"), ("Balanced Acc.", "#0284c7"), ("Macro-F1", "#16a34a")]:
+        fig_cmp.add_trace(
+            go.Bar(
+                name=metric_col,
+                x=chart_df["Model"],
+                y=chart_df[metric_col],
+                marker_color=color,
+                text=chart_df[metric_col].map(lambda v: f"{v:.2f}"),
+                textposition="outside",
+                hovertemplate=f"<b>%{{x}}</b><br>{metric_col}: %{{y:.4f}}<extra></extra>",
+            )
+        )
+    fig_cmp.update_layout(
+        barmode="group",
+        height=380,
+        margin=dict(l=16, r=16, t=28, b=16),
+        plot_bgcolor="#ffffff",
+        paper_bgcolor="#ffffff",
+        yaxis=dict(title="Skor (0 – 1)", range=[0, 1.05], gridcolor="#e2e8f0"),
+        xaxis=dict(title="", tickangle=-20),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+    )
+    st.plotly_chart(fig_cmp, use_container_width=True)
+
+    tab_lag, tab_wo = st.tabs(["📊 Skenario `dengan_lag_aqi` + Baseline", "🌦️ Skenario `hanya_cuaca_waktu` (Pembanding)"])
+    with tab_lag:
+        st.dataframe(
+            df_lag.style.format({"Akurasi": "{:.4f}", "Balanced Acc.": "{:.4f}", "Macro-F1": "{:.4f}", "Valid Macro-F1": "{:.4f}"}),
+            use_container_width=True,
+            hide_index=True,
+        )
+    with tab_wo:
+        wo_acc_min = df_wo["Akurasi"].min()
+        wo_acc_max = df_wo["Akurasi"].max()
+        wo_f1_min = df_wo["Macro-F1"].min()
+        wo_f1_max = df_wo["Macro-F1"].max()
+        st.caption(
+            f"Tanpa fitur lag AQI, akurasi 9 model berada pada rentang **{wo_acc_min:.2f}–{wo_acc_max:.2f}** "
+            f"(Macro-F1 **{wo_f1_min:.2f}–{wo_f1_max:.2f}**), menunjukkan sinyal riwayat AQI sebelumnya sangat menentukan."
+        )
+        st.dataframe(
+            df_wo.style.format({"Akurasi": "{:.4f}", "Balanced Acc.": "{:.4f}", "Macro-F1": "{:.4f}", "Valid Macro-F1": "{:.4f}"}),
+            use_container_width=True,
+            hide_index=True,
+        )
+
+    st.divider()
+    c_cm, c_note = st.columns([1.15, 1], gap="large")
+    with c_cm:
+        st.subheader("🧩 Confusion Matrix (Data Uji)")
+        model_opts = list(lag_exp["test"].keys())
+        chosen = st.selectbox(
+            "Pilih model (`dengan_lag_aqi`):",
+            model_opts,
+            index=model_opts.index(sel_name),
+            format_func=lambda m: f"{m} (Model Terpilih)" if m == sel_name else m,
+        )
+        m_data = lag_exp["test"][chosen]
+        cm = m_data["confusion_matrix"]
+        labels = m_data["labels"]
+
+        fig_cm = go.Figure(
+            go.Heatmap(
+                z=cm,
+                x=labels,
+                y=labels,
+                colorscale="Blues",
+                text=cm,
+                texttemplate="%{text}",
+                textfont=dict(size=14),
+                hovertemplate="Aktual: <b>%{y}</b><br>Prediksi: <b>%{x}</b><br>Jumlah: %{z}<extra></extra>",
+            )
+        )
+        fig_cm.update_layout(
+            height=360,
+            margin=dict(l=16, r=16, t=24, b=16),
+            xaxis=dict(title="Prediksi", side="bottom"),
+            yaxis=dict(title="Aktual", autorange="reversed"),
+        )
+        st.plotly_chart(fig_cm, use_container_width=True)
+
+    with c_note:
+        st.subheader("⚠️ Catatan Kritis & Distribution Shift")
+        sel_cm = lag_exp["test"][sel_name]["confusion_matrix"]
+        sedang_tp = sel_cm[1][1]
+        sedang_total = sum(sel_cm[1])
+        sedang_recall = (sedang_tp / sedang_total * 100) if sedang_total else 0.0
+
+        tr_counts = split["train"]["target_counts"]
+        va_counts = split["valid"]["target_counts"]
+        te_counts = split["test"]["target_counts"]
+
+        st.warning(
+            f"**Pergeseran Distribusi Antar-Periode (*Distribution Shift*):**\n"
+            f"- **Train ({split['train']['n']} titik, {split['train']['start'][:10]} s.d. {split['train']['end'][:10]}):** "
+            f"{', '.join(f'{k}: {v}' for k, v in tr_counts.items())}.\n"
+            f"- **Valid ({split['valid']['n']} titik) & Test ({split['test']['n']} titik):** "
+            f"hanya muncul {', '.join(f'{k}: {v}' for k, v in te_counts.items())} pada data uji "
+            f"(Valid: {', '.join(f'{k}: {v}' for k, v in va_counts.items())}).\n"
+            f"- Akibatnya, kelas `Tidak Sehat` dan `Tidak Sehat bagi Kelompok Sensitif` tidak teruji pada periode uji November."
+        )
+        st.info(
+            f"**Limitasi Recall Kelas `Sedang` ({sel_name.upper()}):** "
+            f"Pada data uji, model memprediksi benar **{sedang_tp} dari {sedang_total}** titik `Sedang` "
+            f"(recall **{sedang_recall:.1f}%**), sementara sisanya terklasifikasi sebagai `Baik`."
+        )
+
+
 # ----------------------------------------------------------------------------- PAGES
 if page == "Overview":
     render_overview()
@@ -626,12 +817,7 @@ elif page == "Eksplorasi Data":
     render_eda()
 
 elif page == "Evaluasi Model":
-    st.subheader("📈 Evaluasi Model")
-    lag_exp = training_log["experiments"]["dengan_lag_aqi"]
-    st.info(
-        f"Model terpilih: **{lag_exp['selected_model']}** (`dengan_lag_aqi`) — "
-        f"detail perbandingan lengkap, *confusion matrix*, dan analisis *distribution shift* akan dilengkapi pada Fase 4."
-    )
+    render_evaluasi()
 
 elif page == "Simulasi Prediksi":
     render_prediksi()
