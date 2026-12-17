@@ -19,7 +19,7 @@ Dokumen ini membagi pekerjaan pengembangan (khususnya pemolesan dashboard Stream
 | **Fase 2** | Halaman **Overview** (KPI dinamis, ringkasan dataset, grafik tren Plotly) | `feat/fase-2-overview` | `[x]` Selesai |
 | **Fase 3** | Halaman **Eksplorasi Data** & **Metodologi** (filter tanggal, pola jam, 6 kategori AQI) | `feat/fase-3-eda-metodologi` | `[x]` Selesai |
 | **Fase 4** | Halaman **Evaluasi Model** (perbandingan `dengan_lag_aqi` vs `hanya_cuaca_waktu`, Confusion Matrix, Distribution Shift) | `feat/fase-4-evaluasi` | `[x]` Selesai |
-| **Fase 5** | Halaman **Simulasi Prediksi** (bar chart probabilitas semua kelas), audit UI `impeccable`, uji, & push | `feat/fase-5-prediksi-audit` | `[ ]` Belum mulai |
+| **Fase 5** | Halaman **Simulasi Prediksi** (bar chart probabilitas semua kelas), audit UI `impeccable`, uji, & push | `feat/fase-5-prediksi-audit` | `[x]` Selesai |
 
 ---
 
@@ -51,7 +51,7 @@ Dokumen ini membagi pekerjaan pengembangan (khususnya pemolesan dashboard Stream
 - [x] Verifikasi `python tests/test_pipeline.py` tetap `11/11` lulus, perbarui checkbox Fase 4, lalu commit & push ke branch `feat/fase-4-evaluasi`.
 
 ### Fase 5: Halaman Simulasi Prediksi, Audit UI, Uji Final, & Push
-- [ ] Perbarui halaman **Simulasi Prediksi** agar menampilkan *horizontal bar chart* (Plotly) probabilitas seluruh kelas dari `out["probability"]`.
-- [ ] Lakukan audit visual & UX copy sesuai prinsip `impeccable` (pastikan bebas teks pengisi/AI slop dan sumber data tertulis jelas: IQAir + disclaimer BMKG/KLHK).
-- [ ] Jalankan `streamlit run src/streamlit/aqi_padang_app.py` (cek tanpa error) dan `python tests/test_pipeline.py` (`11/11` lulus).
-- [ ] Commit & push ke branch `feat/fase-5-prediksi-audit` sesuai panduan di [GIT_WORKFLOW.md](./GIT_WORKFLOW.md).
+- [x] Perbarui halaman **Simulasi Prediksi** agar menampilkan *horizontal bar chart* (Plotly) probabilitas seluruh kelas dari `out["probability"]`.
+- [x] Lakukan audit visual & UX copy sesuai prinsip `impeccable` (pastikan bebas teks pengisi/AI slop dan sumber data tertulis jelas: IQAir + disclaimer BMKG/KLHK).
+- [x] Jalankan `streamlit run src/streamlit/aqi_padang_app.py` (cek tanpa error) dan `python tests/test_pipeline.py` (`11/11` lulus).
+- [x] Commit & push ke branch `feat/fase-5-prediksi-audit` sesuai panduan di [GIT_WORKFLOW.md](./GIT_WORKFLOW.md).

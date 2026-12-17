@@ -228,23 +228,23 @@ with c_brand:
         unsafe_allow_html=True,
     )
 with c_n1:
-    if st.button("Overview", key="nb_overview", use_container_width=True):
+    if st.button("Overview", key="nb_overview", width="stretch"):
         st.session_state.nav_page = "Overview"
         st.rerun()
 with c_n2:
-    if st.button("Eksplorasi Data", key="nb_eda", use_container_width=True):
+    if st.button("Eksplorasi Data", key="nb_eda", width="stretch"):
         st.session_state.nav_page = "Eksplorasi Data"
         st.rerun()
 with c_n3:
-    if st.button("Evaluasi Model", key="nb_eval", use_container_width=True):
+    if st.button("Evaluasi Model", key="nb_eval", width="stretch"):
         st.session_state.nav_page = "Evaluasi Model"
         st.rerun()
 with c_n4:
-    if st.button("Metodologi", key="nb_metodologi", use_container_width=True):
+    if st.button("Metodologi", key="nb_metodologi", width="stretch"):
         st.session_state.nav_page = "Metodologi"
         st.rerun()
 with c_cta:
-    if st.button("Simulasi Prediksi →", key="nb_prediksi", type="primary", use_container_width=True):
+    if st.button("Simulasi Prediksi →", key="nb_prediksi", type="primary", width="stretch"):
         st.session_state.nav_page = "Simulasi Prediksi"
         st.rerun()
 
@@ -271,7 +271,7 @@ def render_prediksi():
                         max_value=float(s["max"]) if not is_int else int(s["max"]),
                         value=float(s["default"]) if not is_int else int(s["default"]),
                     )
-            submitted = st.form_submit_button("Lihat Prakiraan 3 Jam ke Depan", type="primary", use_container_width=True)
+            submitted = st.form_submit_button("Lihat Prakiraan 3 Jam ke Depan", type="primary", width="stretch")
         data = vals if submitted else None
     else:
         opts = series.index[3:-1]
@@ -307,12 +307,42 @@ def render_prediksi():
                     <span class="badge" style="background:{pred_info['color']};">Prakiraan 3 Jam ke Depan: {pred_cat}</span>
                     <div style="font-size:0.95rem; margin-top:0.3rem;">
                         <b>Rekomendasi:</b> {pred_info['saran']}<br>
-                        <span style="color:#475569; font-size:0.85rem;">Tingkat keyakinan sistem: {conf:.0f}%</span>
+                        <span style="color:#475569; font-size:0.85rem;">
+                            Keyakinan model ({out['model_name']}): <b>{conf:.1f}%</b> ·
+                            Baseline persistensi (AQI saat ini): <b>{out['persistence_baseline']}</b>
+                        </span>
                     </div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
+
+            st.caption("Distribusi Probabilitas Prediksi Seluruh Kelas AQI-US")
+            prob_items = sorted(out["probability"].items(), key=lambda kv: kv[1])
+            p_cats = [k for k, _ in prob_items]
+            p_vals = [v * 100 for _, v in prob_items]
+            p_colors = [AQI_INFO.get(k, AQI_INFO["Sedang"])["color"] for k in p_cats]
+
+            fig_prob = go.Figure(
+                go.Bar(
+                    x=p_vals,
+                    y=p_cats,
+                    orientation="h",
+                    marker_color=p_colors,
+                    text=[f"{v:.1f}%" for v in p_vals],
+                    textposition="outside",
+                    hovertemplate="<b>%{y}</b><br>Probabilitas: %{x:.2f}%<extra></extra>",
+                )
+            )
+            fig_prob.update_layout(
+                height=240,
+                margin=dict(l=12, r=40, t=12, b=16),
+                plot_bgcolor="#ffffff",
+                paper_bgcolor="#ffffff",
+                xaxis=dict(title="Probabilitas (%)", range=[0, 110], gridcolor="#e2e8f0"),
+                yaxis=dict(title=""),
+            )
+            st.plotly_chart(fig_prob, width="stretch")
 
 
 def render_eda():
@@ -373,7 +403,7 @@ def render_eda():
             xaxis=dict(title="", tickangle=-15),
             yaxis=dict(title="Jumlah Pengamatan", gridcolor="#e2e8f0", rangemode="tozero"),
         )
-        st.plotly_chart(fig_cat, use_container_width=True)
+        st.plotly_chart(fig_cat, width="stretch")
 
     with c_right:
         st.caption("Pola Diurnal: Rata-rata AQI-US per Jam Lokal (WIB)")
@@ -396,7 +426,7 @@ def render_eda():
             xaxis=dict(title="Jam Lokal (WIB)"),
             yaxis=dict(title="Rata-rata AQI-US", gridcolor="#e2e8f0", rangemode="tozero"),
         )
-        st.plotly_chart(fig_hr, use_container_width=True)
+        st.plotly_chart(fig_hr, width="stretch")
 
     st.subheader("📋 Statistik Deskriptif AQI & Variabel Cuaca")
     stat_cols = {
@@ -414,7 +444,7 @@ def render_eda():
     stats["N"] = stats["N"].astype(int)
     for col_name in ["Min", "Rata-rata", "Std Dev", "Maks"]:
         stats[col_name] = stats[col_name].round(2)
-    st.dataframe(stats, use_container_width=True)
+    st.dataframe(stats, width="stretch")
 
 
 def render_panduan():
@@ -566,11 +596,11 @@ def render_overview():
         )
         b1, b2 = st.columns(2)
         with b1:
-            if st.button("Simulasi Prediksi →", type="primary", use_container_width=True, key="ov_pred"):
+            if st.button("Simulasi Prediksi →", type="primary", width="stretch", key="ov_pred"):
                 st.session_state.nav_page = "Simulasi Prediksi"
                 st.rerun()
         with b2:
-            if st.button("Lihat Evaluasi Model", use_container_width=True, key="ov_eval"):
+            if st.button("Lihat Evaluasi Model", width="stretch", key="ov_eval"):
                 st.session_state.nav_page = "Evaluasi Model"
                 st.rerun()
 
@@ -612,7 +642,7 @@ def render_overview():
         yaxis=dict(title="Indeks AQI-US", gridcolor="#e2e8f0", showgrid=True, rangemode="tozero"),
         hovermode="x unified",
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 
 def render_evaluasi():
@@ -720,13 +750,13 @@ def render_evaluasi():
         xaxis=dict(title="", tickangle=-20),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
-    st.plotly_chart(fig_cmp, use_container_width=True)
+    st.plotly_chart(fig_cmp, width="stretch")
 
     tab_lag, tab_wo = st.tabs(["📊 Skenario `dengan_lag_aqi` + Baseline", "🌦️ Skenario `hanya_cuaca_waktu` (Pembanding)"])
     with tab_lag:
         st.dataframe(
             df_lag.style.format({"Akurasi": "{:.4f}", "Balanced Acc.": "{:.4f}", "Macro-F1": "{:.4f}", "Valid Macro-F1": "{:.4f}"}),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
     with tab_wo:
@@ -740,7 +770,7 @@ def render_evaluasi():
         )
         st.dataframe(
             df_wo.style.format({"Akurasi": "{:.4f}", "Balanced Acc.": "{:.4f}", "Macro-F1": "{:.4f}", "Valid Macro-F1": "{:.4f}"}),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -777,7 +807,7 @@ def render_evaluasi():
             xaxis=dict(title="Prediksi", side="bottom"),
             yaxis=dict(title="Aktual", autorange="reversed"),
         )
-        st.plotly_chart(fig_cm, use_container_width=True)
+        st.plotly_chart(fig_cm, width="stretch")
 
     with c_note:
         st.subheader("⚠️ Catatan Kritis & Distribution Shift")
@@ -824,6 +854,7 @@ elif page == "Simulasi Prediksi":
 
 st.markdown("---")
 st.caption(
-    "Catatan: Prakiraan ini merupakan estimasi berbasis data historis kualitas udara dan cuaca setempat, "
-    "bukan alat peringatan kesehatan resmi. Untuk keputusan medis atau kondisi darurat, rujuk informasi resmi BMKG / KLHK."
+    f"Sumber data: {training_log['dataset']['source']} ({training_log['dataset']['version']}). "
+    "Prakiraan ini bersifat informatif/akademik berbasis data historis dan bukan alat peringatan kesehatan resmi; "
+    "untuk keputusan medis atau kondisi darurat, rujuk informasi resmi BMKG / KLHK."
 )
